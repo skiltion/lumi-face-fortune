@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#100d22" />
+  <meta name="description" content="별빛으로 만나는 오늘의 재미 운세. 카메라 얼굴 인식은 화면에서만 처리되며 운세는 무작위로 생성됩니다." />
+  <title>LUMI — 별빛 관상상점</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="starfield" aria-hidden="true" id="starfield"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="LUMI 홈">
+      <span class="brand-mark"><span>✦</span></span>
+      <span class="brand-name">LUMI<small>별빛 관상상점</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="top-note"><i class="live-dot"></i> 오늘의 별자리 연구소</span>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" title="효과음 켜기/끄기"><span class="sound-icon">♫</span><span class="sound-label">SOUND OFF</span></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="screen active" id="home-screen" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> A LITTLE MAGIC FOR YOUR DAY <span class="eyebrow-line"></span></div>
+        <h1 id="hero-title">오늘의 나에게<br /><span class="gradient-text">별빛 한 스푼.</span></h1>
+        <p class="hero-description">반짝이는 빛을 따라가면 만나는<br class="desktop-only" /> 나만의 오늘 운세와 작은 행운들.</p>
+        <div class="hero-pills">
+          <span>✧ 5가지 오늘의 운세</span>
+          <span>✧ 100% 랜덤 결과</span>
+          <span>✧ 사진 저장 없이 안전하게</span>
+        </div>
+        <button class="primary-button hero-button" id="begin-button" type="button">
+          <span class="button-spark">✦</span> 별빛 스캔 시작하기 <span class="button-arrow">↗</span>
+        </button>
+        <p class="under-button">카메라 권한이 필요해요 · 약 20초 소요</p>
+        <div class="how-mini">
+          <div class="how-item"><b>01</b><span>카메라 켜기</span></div><span class="how-arrow">···</span>
+          <div class="how-item"><b>02</b><span>별빛 스캔</span></div><span class="how-arrow">···</span>
+          <div class="how-item"><b>03</b><span>운세 확인</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-label="별빛으로 장식된 신비로운 거울 일러스트">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="orbit-dot dot-a">✧</div><div class="orbit-dot dot-b">✦</div><div class="orbit-dot dot-c">✧</div>
+        <div class="mirror-glow"></div>
+        <div class="magic-mirror">
+          <div class="mirror-rim"></div>
+          <div class="mirror-inner">
+            <div class="mirror-moon">☾</div>
+            <div class="mirror-face">
+              <span class="face-hair"></span><span class="face-eye eye-left"></span><span class="face-eye eye-right"></span><span class="face-nose"></span><span class="face-mouth"></span>
+              <span class="face-shine"></span>
+            </div>
+            <div class="mirror-stars">✦　·　✧<br />　·　✦</div>
+          </div>
+          <div class="mirror-base"></div>
+        </div>
+        <div class="floating-card card-top"><span>✧ TODAY'S LUCK</span><b>∞</b><small>무한한 가능성</small></div>
+        <div class="floating-card card-bottom"><span class="mini-sun">☼</span><div><b>YOUR DAY</b><small>반짝일 준비 완료</small></div></div>
+        <div class="art-caption">THE STARS ARE ALIGNED <span>✦</span></div>
+      </div>
+    </section>
+
+    <section class="screen" id="camera-screen" aria-labelledby="camera-title">
+      <div class="section-heading">
+        <div class="eyebrow"><span class="eyebrow-line"></span> STEP 01 — FACE TRACKING <span class="eyebrow-line"></span></div>
+        <h2 id="camera-title">별빛 거울을 <span class="gradient-text">바라봐 주세요.</span></h2>
+        <p>얼굴이 화면 안에 들어오면 반짝이는 특징점이 따라다녀요.</p>
+      </div>
+      <div class="camera-layout">
+        <div class="camera-frame-wrap">
+          <div class="camera-frame" id="camera-frame">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="landmark-canvas" aria-hidden="true"></canvas>
+            <div class="camera-vignette"></div>
+            <div class="scan-sweep" id="scan-sweep"></div>
+            <div class="frame-corner corner-tl"></div><div class="frame-corner corner-tr"></div><div class="frame-corner corner-bl"></div><div class="frame-corner corner-br"></div>
+            <div class="camera-placeholder" id="camera-placeholder">
+              <div class="placeholder-orb"><span>✧</span></div>
+              <b>별빛 거울이 기다리고 있어요</b>
+              <small>카메라를 켜고 화면 중앙을 바라봐 주세요.</small>
+            </div>
+            <div class="camera-status"><i class="status-dot" id="status-dot"></i><span id="camera-status-text">CAMERA STANDBY</span></div>
+            <div class="landmark-count" id="landmark-count">✦ 0 POINTS</div>
+          </div>
+          <div class="camera-controls">
+            <button class="primary-button camera-button" id="camera-on-button" type="button"><span>◎</span> 카메라 켜기</button>
+            <button class="primary-button camera-button" id="analyze-button" type="button" disabled hidden><span>✦</span> 나의 오늘 운세 열기</button>
+            <button class="text-button" id="back-home-button" type="button">← 처음으로</button>
+          </div>
+          <p class="camera-hint" id="camera-hint" role="status">카메라를 켜면 얼굴 인식이 시작돼요.</p>
+        </div>
+        <aside class="camera-side">
+          <div class="side-card privacy-card">
+            <div class="side-icon">♢</div>
+            <h3>내 얼굴은 나만 볼 수 있어요</h3>
+            <p>얼굴 인식은 이 기기의 브라우저 안에서만 진행돼요. 사진을 촬영하거나 저장·전송하지 않아요.</p>
+            <div class="privacy-tags"><span>LOCAL ONLY</span><span>NO UPLOAD</span></div>
+          </div>
+          <div class="side-card guide-card">
+            <span class="guide-kicker">QUICK GUIDE</span>
+            <h3>더 잘 인식되는 방법</h3>
+            <ul>
+              <li><span>01</span> 얼굴을 화면 가운데에 맞추기</li>
+              <li><span>02</span> 밝은 곳에서 정면 바라보기</li>
+              <li><span>03</span> 안경·마스크로 가리지 않기</li>
+            </ul>
+          </div>
+          <div class="side-footnote">✧ 이 체험은 얼굴 특징을 분석해 성격이나 미래를 판단하지 않아요.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen analysis-screen" id="analysis-screen" aria-labelledby="analysis-title">
+      <div class="analysis-orb-wrap">
+        <div class="analysis-orbit orbit-one"></div><div class="analysis-orbit orbit-two"></div>
+        <div class="analysis-orb"><div class="analysis-sun">✦</div><div class="analysis-ring"></div><div class="analysis-core">L</div></div>
+        <div class="analysis-particles">✧　·　✦　　·　✧</div>
+      </div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> READING THE STARS <span class="eyebrow-line"></span></div>
+      <h2 id="analysis-title">오늘의 별빛을 모으는 중</h2>
+      <p class="analysis-message" id="analysis-message">작은 반짝임을 하나씩 모으고 있어요...</p>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-meta"><span id="progress-label">별빛 수집 중</span><b id="progress-number">0%</b></div>
+      <p class="analysis-footnote">잠시만 기다려 주세요. 행운은 랜덤으로 찾아옵니다.</p>
+    </section>
+
+    <section class="screen result-screen" id="result-screen" aria-labelledby="result-title">
+      <div class="result-header">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DAILY FORTUNE <span class="eyebrow-line"></span></div>
+        <div class="result-crown">✦</div>
+        <h2 id="result-title">오늘 당신에게 도착한<br /><span class="gradient-text">별빛 메시지</span></h2>
+        <p class="result-date" id="result-date"></p>
+      </div>
+      <div class="result-content" id="result-content">
+        <div class="fortune-grid" id="fortune-grid"></div>
+        <div class="lucky-section">
+          <div class="lucky-heading"><span>✧</span><div><small>YOUR LITTLE LUCKY THINGS</small><h3>오늘의 행운 수집품</h3></div><span>✧</span></div>
+          <div class="lucky-grid" id="lucky-grid"></div>
+        </div>
+        <div class="result-notice" id="result-notice"></div>
+      </div>
+      <div class="result-actions">
+        <button class="primary-button" id="save-card-button" type="button"><span>▧</span> 결과 카드 저장</button>
+        <button class="secondary-button" id="retry-button" type="button"><span>↻</span> 다시 체험하기</button>
+      </div>
+      <p class="result-bottom-note">오늘의 행운은 가볍게 즐기는 작은 선물이에요. ✦</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><span>✦</span> LUMI <small>별빛 관상상점</small></div>
+    <p>본 서비스는 얼굴 특징과 무관하게 무작위로 운세를 생성하는 오락용 콘텐츠입니다.</p>
+    <p>실제 능력, 성격, 관계 또는 미래를 예측하지 않으며 사진과 개인정보를 저장하거나 전송하지 않습니다.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

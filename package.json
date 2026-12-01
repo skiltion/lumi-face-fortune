@@ -1,0 +1,10 @@
+{
+  "name": "lumi-face-fortune",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LUMI — MediaPipe-based playful randomized fortune web app",
+  "scripts": {
+    "check": "node ./validate.mjs"
+  }
+}
