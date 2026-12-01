@@ -31,6 +31,8 @@ let latestFortune = null;
 let soundEnabled = false;
 let audioContext = null;
 let toastTimer = null;
+let analysisTimerId = null;
+let isAnalyzing = false;
 
 function showScreen(screenId) {
   screens.forEach((screen) => screen.classList.toggle('active', screen.id === screenId));
@@ -357,36 +359,59 @@ const analysisMessages = [
 ];
 
 function runAnalysis() {
-  if (!hasDetectedFace || !fortuneData) return;
+  if (!hasDetectedFace || !fortuneData || isAnalyzing) return;
+  isAnalyzing = true;
+  if (analysisTimerId !== null) {
+    window.clearInterval(analysisTimerId);
+    analysisTimerId = null;
+  }
+
   stopCamera(); // The camera is no longer needed once local face tracking is complete.
+  progressReset();
   showScreen('analysis-screen');
   playSparkle();
 
-  const startedAt = performance.now();
+  // Use a timer and the same clock source for start/end measurements. This avoids
+  // negative first-frame percentages caused by comparing rAF timestamps with
+  // performance.now() sampled inside a click handler on some browsers.
+  const startedAt = Date.now();
   const duration = 4300;
   const progressFill = $('progress-fill');
   const progressNumber = $('progress-number');
   const progressLabel = $('progress-label');
   const message = $('analysis-message');
 
-  function tick(now) {
-    const progress = Math.min(100, ((now - startedAt) / duration) * 100);
+  const updateProgress = () => {
+    const elapsed = Math.max(0, Date.now() - startedAt);
+    const progress = Math.max(0, Math.min(100, (elapsed / duration) * 100));
     progressFill.style.width = `${progress}%`;
     progressNumber.textContent = `${Math.floor(progress)}%`;
     const messageIndex = Math.min(analysisMessages.length - 1, Math.floor(progress / 25));
     message.textContent = analysisMessages[messageIndex][1];
     progressLabel.textContent = analysisMessages[messageIndex][0];
-    if (progress < 100) {
-      requestAnimationFrame(tick);
-    } else {
-      // Face landmarks are intentionally not passed to this generator.
-      latestFortune = createFortune(fortuneData);
-      renderFortune(latestFortune);
-      showScreen('result-screen');
-      playSparkle();
+
+    if (progress >= 100) {
+      window.clearInterval(analysisTimerId);
+      analysisTimerId = null;
+      try {
+        // Face landmarks are intentionally not passed to this generator.
+        latestFortune = createFortune(fortuneData);
+        renderFortune(latestFortune);
+        isAnalyzing = false;
+        showScreen('result-screen');
+        playSparkle();
+      } catch (error) {
+        console.error('Fortune generation failed:', error);
+        isAnalyzing = false;
+        message.textContent = '운세를 준비하지 못했어요. 다시 시도해 주세요.';
+        progressLabel.textContent = '운세 생성 오류';
+        showToast('운세 생성 중 문제가 발생했어요. 다시 체험해 주세요.');
+      }
     }
-  }
-  requestAnimationFrame(tick);
+  };
+
+  updateProgress();
+  analysisTimerId = window.setInterval(updateProgress, 50);
 }
 
 const categoryIcons = {
@@ -608,6 +633,11 @@ function roundedRect(context, x, y, width, height, radius) {
 }
 
 function resetExperience() {
+  if (analysisTimerId !== null) {
+    window.clearInterval(analysisTimerId);
+    analysisTimerId = null;
+  }
+  isAnalyzing = false;
   latestFortune = null;
   progressReset();
   showScreen('camera-screen');
@@ -649,7 +679,12 @@ $('sound-toggle').addEventListener('click', () => {
   if (soundEnabled) playSparkle();
 });
 
-window.addEventListener('pagehide', stopCamera);
+window.addEventListener('pagehide', () => {
+  stopCamera();
+  if (analysisTimerId !== null) window.clearInterval(analysisTimerId);
+  analysisTimerId = null;
+  isAnalyzing = false;
+});
 window.addEventListener('resize', () => {
   if (cameraStream && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) clearLandmarkCanvas();
 });
